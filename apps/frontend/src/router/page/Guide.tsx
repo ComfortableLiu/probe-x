@@ -32,6 +32,15 @@ export default {
       },
     },
     {
+      path: '/data-analysis/ltv',
+      name: 'LTV 分析说明',
+      key: 'guide-data-analysis-ltv',
+      component: lazy(() => import('@pages/guide/pages/data-analysis/ltv/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
       path: '/data-analysis/event',
       name: '事件分析说明',
       key: 'guide-data-analysis-event',

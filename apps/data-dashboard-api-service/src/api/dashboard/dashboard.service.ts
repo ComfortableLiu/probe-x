@@ -27,6 +27,7 @@ import { UserPathAnalysisService } from '../data-analysis/user-path-analysis.ser
 import { AttributionAnalysisService } from '../data-analysis/attribution-analysis.service'
 import { UtmAnalysisService } from '../data-analysis/utm-analysis.service'
 import { RetentionAnalysisService } from '../data-analysis/retention-analysis.service'
+import { LtvAnalysisService } from '../data-analysis/ltv-analysis.service'
 import { AuthorizationService } from '../../service/authorization.service'
 
 /**
@@ -55,6 +56,7 @@ export class DashboardService {
     private readonly attributionAnalysisService: AttributionAnalysisService,
     private readonly utmAnalysisService: UtmAnalysisService,
     private readonly retentionAnalysisService: RetentionAnalysisService,
+    private readonly ltvAnalysisService: LtvAnalysisService,
     private readonly authorizationService: AuthorizationService,
   ) {}
 
@@ -343,6 +345,12 @@ export class DashboardService {
         queryParams.timeRange = data.timeRange
       }
       analysisData = await this.retentionAnalysisService.queryRetention(queryParams, user)
+    } else if (dashboard.analysisType === AnalysisType.LTV && config.ltvAnalysis) {
+      const queryParams = { ...config.ltvAnalysis }
+      if (data.timeRange) {
+        queryParams.timeRange = data.timeRange
+      }
+      analysisData = await this.ltvAnalysisService.queryLtv(queryParams, user)
     }
 
     // 检查配置是否匹配分析类型
@@ -354,6 +362,7 @@ export class DashboardService {
         [AnalysisType.ATTRIBUTION]: '归因分析',
         [AnalysisType.UTM]: 'UTM 分析',
         [AnalysisType.RETENTION]: '留存分析',
+        [AnalysisType.LTV]: 'LTV 分析',
       }[dashboard.analysisType] || dashboard.analysisType
 
       throw new BusinessException(

@@ -308,6 +308,10 @@ yarn start:ecommerce-demo
 - 特定日期留存（第 N 天/周/月）：队列用户在队列周期后第 N 个粒度周期内触发回访事件才算留存，窗口单位跟随时间粒度；汇总采用加权留存（留存人数之和 ÷ 初始人数之和）
 - 查询接口：`POST /data-analysis/retention/query`（配套异步导出：`POST /data-analysis/retention/download`、`POST /data-analysis/retention/download/task`）
 
+### 7.6 LTV 分析
+- 阶段累计人均价值：ARPU = 阶段累计营收 ÷ 初始人数，同一用户仅计入最早初始事件队列
+- 查询接口：`POST /data-analysis/ltv/query`（配套异步导出：`POST /data-analysis/ltv/download`、`POST /data-analysis/ltv/download/task`）
+
 ## 8. 监控和运维
 
 ### 8.1 任务队列

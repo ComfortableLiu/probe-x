@@ -10,6 +10,7 @@ import type {
   IDashboardConfig,
   IDashboardDataRes,
   IFunnelAnalysisRes,
+  ILtvAnalysisRes,
   IRetentionAnalysisRes,
   IUtmAnalysisRes,
   IUtmAnalysisRow,
@@ -35,6 +36,7 @@ export const ANALYSIS_TYPE_TEXT: Record<AnalysisType, string> = {
   [AnalysisType.ATTRIBUTION]: '归因分析',
   [AnalysisType.UTM]: 'UTM 分析',
   [AnalysisType.RETENTION]: '留存分析',
+  [AnalysisType.LTV]: 'LTV 分析',
 }
 
 export interface IDashboardTableData {
@@ -397,6 +399,49 @@ function buildRetentionChartOption(dashboard: IDashboard, data: IRetentionAnalys
 }
 
 /**
+ * LTV 分析：总计 ARPU 折线图
+ * x 轴为按窗口升序的「LTV当日/LTV{N}日」标签，series 取 summary 中总计 ARPU（金额数值）
+ */
+function buildLtvChartOption(dashboard: IDashboard, data: ILtvAnalysisRes): EChartsOption | null {
+  const config = dashboard.config?.ltvAnalysis
+  const windows = [...(config?.ltvWindows || [])].sort((a, b) => a - b)
+  if (!windows.length || !data?.summary?.windows?.length) return null
+
+  // 总计 ARPU 按窗口建索引，配置窗口在汇总数据中缺失时按 0 处理
+  const arpuByDay = new Map<number, number>()
+  data.summary.windows.forEach((item) => {
+    const arpu = item.metrics.total?.arpu
+    if (arpu !== undefined) arpuByDay.set(item.day, arpu)
+  })
+  const labels = windows.map(day => day === 0 ? 'LTV当日' : `LTV${day}日`)
+
+  return {
+    xAxis: {
+      type: 'category',
+      data: labels,
+    },
+    yAxis: {
+      type: 'value',
+    },
+    series: [
+      {
+        name: '总计-ARPU',
+        type: 'line',
+        smooth: true,
+        data: windows.map(day => arpuByDay.get(day) ?? 0),
+      },
+    ],
+    legend: {
+      data: ['总计-ARPU'],
+      top: 0,
+    },
+    tooltip: {
+      trigger: 'axis',
+    },
+  }
+}
+
+/**
  * 根据看板分析类型构建图表配置
  */
 export function buildChartOption(
@@ -418,6 +463,8 @@ export function buildChartOption(
       return buildUtmChartOption(dashboard, res.data, timeRange)
     case AnalysisType.RETENTION:
       return buildRetentionChartOption(dashboard, res.data)
+    case AnalysisType.LTV:
+      return buildLtvChartOption(dashboard, res.data)
     default:
       return null
   }
@@ -721,6 +768,56 @@ function buildRetentionTableData(dashboard: IDashboard, data: IRetentionAnalysis
 }
 
 /**
+ * LTV 分析表格：初始日期 + 初始人数 + 各窗口总计 ARPU
+ * 未成熟窗口（初始日期 + N 天 > 今天）显示 '-'
+ */
+function buildLtvTableData(dashboard: IDashboard, data: ILtvAnalysisRes): IDashboardTableData | null {
+  const config = dashboard.config?.ltvAnalysis
+  const windows = [...(config?.ltvWindows || [])].sort((a, b) => a - b)
+  if (!windows.length || !data?.cohorts?.length) return null
+
+  const isWindowImmature = (cohortDate: string, day: number) => dayjs(cohortDate).add(day, 'day').isAfter(dayjs(), 'day')
+
+  const dataSource = data.cohorts.map((cohort, index) => {
+    const arpuByDay = new Map<number, number>()
+    cohort.windows.forEach((item) => {
+      const arpu = item.metrics.total?.arpu
+      if (arpu !== undefined) arpuByDay.set(item.day, arpu)
+    })
+    const tableRow: Record<string, unknown> = {
+      key: index,
+      cohortDate: cohort.cohortDate,
+      initialUsers: cohort.initialUsers,
+    }
+    windows.forEach((day) => {
+      const arpu = arpuByDay.get(day)
+      tableRow[`ltv_${day}d`] = arpu === undefined || isWindowImmature(cohort.cohortDate, day) ? '-' : Number(arpu).toFixed(2)
+    })
+    return tableRow
+  })
+
+  const columns: TableProps['columns'] = [
+    {
+      title: '初始日期',
+      dataIndex: 'cohortDate',
+      width: 120,
+    },
+    {
+      title: '初始人数',
+      dataIndex: 'initialUsers',
+      width: 110,
+    },
+    ...windows.map(day => ({
+      title: `LTV${day}日ARPU(总计)`,
+      dataIndex: `ltv_${day}d`,
+      width: 150,
+    })),
+  ]
+
+  return { columns, dataSource }
+}
+
+/**
  * 根据看板分析类型构建表格行列数据
  */
 export function buildTableData(
@@ -742,6 +839,8 @@ export function buildTableData(
       return buildUtmTableData(dashboard, res.data)
     case AnalysisType.RETENTION:
       return buildRetentionTableData(dashboard, res.data)
+    case AnalysisType.LTV:
+      return buildLtvTableData(dashboard, res.data)
     default:
       return null
   }
@@ -756,6 +855,7 @@ const ANALYSIS_CONFIG_KEY: Record<AnalysisType, keyof IDashboardConfig> = {
   [AnalysisType.ATTRIBUTION]: 'attributionAnalysis',
   [AnalysisType.UTM]: 'utmAnalysis',
   [AnalysisType.RETENTION]: 'retentionAnalysis',
+  [AnalysisType.LTV]: 'ltvAnalysis',
 }
 
 // 分析类型对应的详情页路由
@@ -766,6 +866,7 @@ const ANALYSIS_DETAIL_ROUTE: Record<AnalysisType, string> = {
   [AnalysisType.ATTRIBUTION]: '/data-analysis/attribution',
   [AnalysisType.UTM]: '/data-analysis/utm',
   [AnalysisType.RETENTION]: '/data-analysis/retention',
+  [AnalysisType.LTV]: '/data-analysis/ltv',
 }
 
 /**

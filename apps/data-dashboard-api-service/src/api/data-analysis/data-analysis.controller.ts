@@ -4,6 +4,8 @@ import {
   IEventAnalysisReq,
   IEventAnalysisRes,
   IFunnelAnalysisReq,
+  ILtvAnalysisReq,
+  ILtvAnalysisRes,
   IQueryDownloadTaskReq,
   IQueryDownloadTaskRes,
   IRetentionAnalysisReq,
@@ -28,6 +30,7 @@ import { FunnelAnalysisService } from "./funnel-analysis.service"
 import { UserPathAnalysisService } from "./user-path-analysis.service"
 import { AttributionAnalysisService } from "./attribution-analysis.service"
 import { RetentionAnalysisService } from "./retention-analysis.service"
+import { LtvAnalysisService } from "./ltv-analysis.service"
 import { UserSegmentationService } from "./user-segmentation.service"
 import { SqlAnalysisService } from "./sql-analysis.service"
 import { UtmAnalysisService } from "./utm-analysis.service"
@@ -43,6 +46,7 @@ export class DataAnalysisController {
     private readonly userPathAnalysisService: UserPathAnalysisService,
     private readonly attributionAnalysisService: AttributionAnalysisService,
     private readonly retentionAnalysisService: RetentionAnalysisService,
+    private readonly ltvAnalysisService: LtvAnalysisService,
     private readonly userSegmentationService: UserSegmentationService,
     private readonly sqlAnalysisService: SqlAnalysisService,
     private readonly utmAnalysisService: UtmAnalysisService,
@@ -362,6 +366,68 @@ export class DataAnalysisController {
     this.dataAnalysisRecordService.recordAccess(user, 'api_call', '/data-analysis/retention/download/task', req.ip, req.get('User-Agent') || undefined).catch(err => console.error('记录访问日志失败:', err))
 
     return await this.retentionAnalysisService.queryDownloadTask(data.taskId)
+  }
+
+  /**
+   * LTV 分析 - 查询数据
+   */
+  @Post('/ltv/query')
+  @RequirePermissions('data:analysis:view')
+  async queryLtv(
+    @Body() data: ILtvAnalysisReq,
+    @User() user: IUser,
+    @Req() req: Request,
+  ): Promise<ILtvAnalysisRes> {
+    // 记录访问日志（fire-and-forget，失败仅打日志不影响主流程）
+    this.dataAnalysisRecordService.recordAccess(user, 'api_call', '/data-analysis/ltv/query', req.ip, req.get('User-Agent') || undefined).catch(err => console.error('记录访问日志失败:', err))
+
+    // 记录查询日志
+    const startTime = Date.now()
+    try {
+      const res = await this.ltvAnalysisService.queryLtv(data, user)
+      const duration = Date.now() - startTime
+      this.dataAnalysisRecordService.recordQuery(user, JSON.stringify(data), duration, res.cohorts.length, true).catch(err => console.error('记录查询日志失败:', err))
+      return res
+    } catch (error) {
+      const duration = Date.now() - startTime
+      this.dataAnalysisRecordService.recordQuery(user, JSON.stringify(data), duration, 0, false, error.message).catch(err => console.error('记录查询日志失败:', err))
+      throw error
+    }
+  }
+
+  /**
+   * LTV 分析 - 创建数据下载
+   */
+  @Post('/ltv/download')
+  @RequirePermissions('data:analysis:export')
+  async createLtvDownloadTask(
+    @Body() data: ILtvAnalysisReq,
+    @User() user: IUser,
+    @Req() req: Request,
+  ): Promise<ISubmitDownloadTaskRes> {
+    // 记录访问日志（fire-and-forget，失败仅打日志不影响主流程）
+    this.dataAnalysisRecordService.recordAccess(user, 'api_call', '/data-analysis/ltv/download', req.ip, req.get('User-Agent') || undefined).catch(err => console.error('记录访问日志失败:', err))
+
+    const res = await this.ltvAnalysisService.createDownloadTask(data, user)
+    // 记录导出日志
+    await this.dataAnalysisRecordService.recordExport(user, 'excel', 'LTV 分析数据导出', data)
+    return res
+  }
+
+  /**
+   * LTV 分析 - 查询下载数据任务进度
+   */
+  @Post('/ltv/download/task')
+  @RequirePermissions('data:analysis:export')
+  async queryLtvDownloadTask(
+    @Body() data: IQueryDownloadTaskReq,
+    @User() user: IUser,
+    @Req() req: Request,
+  ): Promise<IQueryDownloadTaskRes> {
+    // 记录访问日志（fire-and-forget，失败仅打日志不影响主流程）
+    this.dataAnalysisRecordService.recordAccess(user, 'api_call', '/data-analysis/ltv/download/task', req.ip, req.get('User-Agent') || undefined).catch(err => console.error('记录访问日志失败:', err))
+
+    return await this.ltvAnalysisService.queryDownloadTask(data.taskId)
   }
 
   /**

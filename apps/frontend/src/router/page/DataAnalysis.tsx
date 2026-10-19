@@ -24,6 +24,11 @@ export default {
     key: 'data-analysis-retention',
     component: lazy(() => import('@pages/data-analysis/retention/index')),
   }, {
+    path: '/data-analysis/ltv',
+    name: 'LTV 分析',
+    key: 'data-analysis-ltv',
+    component: lazy(() => import('@pages/data-analysis/ltv/index')),
+  }, {
     path: '/data-analysis/userPath',
     name: '用户路径分析',
     key: 'data-analysis-user-path',

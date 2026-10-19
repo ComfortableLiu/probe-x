@@ -218,6 +218,290 @@ interface IQueryDownloadTaskRes {
 
 ---
 
+## LTV 分析 API
+
+### 1. 查询 LTV 数据
+
+**接口**: `POST /data-analysis/ltv/query`
+
+**描述**: 查询用户 LTV 分析数据。以最早触发初始事件的用户为日期队列，按天统计各窗口的阶段累计与当日营收指标。窗口 w 表示从初始日期到初始日期 + w 天，0 表示当日；同一用户只计入最早初始事件队列，仅统计不早于首次初始事件时间戳的营收。`total` 为各营收事件的合并口径，营收人数跨事件去重；汇总时人数与金额求和，ARPU / ARPPU 按求和后的分子分母重新计算，并剔除对应窗口的未成熟队列。
+
+**权限**: `data:analysis:view`
+
+**请求参数**:
+
+```typescript
+interface ILtvAnalysisReq {
+  // 初始事件（同一用户多次触发只计入最早一次所属队列）
+  initialEvent: {
+    eventName: string
+    filters?: IAttributionAnalysisFilter[]  // 事件筛选条件（可选）
+  }
+
+  // 营收事件列表（可多个，顺序对应响应中的 event_0/event_1/...）
+  revenueEvents: Array<{
+    eventName: string                       // 营收事件名
+    valueProperty: string                   // 数值型金额属性，如 price、amount
+    filters?: IAttributionAnalysisFilter[]  // 事件筛选条件（可选）
+    coefficient?: number                    // 营收系数（0-1，默认 1）
+  }>
+
+  // 初始事件时间范围 [开始日期, 结束日期]，闭区间；营收向后延展最大窗口天数
+  timeRange: ['YYYY-MM-DD', 'YYYY-MM-DD']
+
+  // LTV 窗口列表（0-365 的整数，0 表示当日，如 [0, 1, 3, 7, 30]）
+  ltvWindows: number[]
+
+  // 分组维度（可选，按首次初始事件的属性值单分组）
+  dimension?: string[]
+
+  // 全局筛选条件（可选）
+  globalFilters?: IAttributionAnalysisFilter[]
+}
+```
+
+**响应**:
+
+```typescript
+interface ILtvWindowMetrics {
+  arpu: number                  // 窗口内累计营收 ÷ 初始人数
+  totalRevenue: number          // 窗口内累计营收
+  dailyRevenue: number          // 第 N 天当天营收
+  dailyRevenueUsers: number     // 第 N 天当天有营收行为的去重用户数
+  cumulativeRevenueUsers: number // 窗口内有营收行为的去重用户数
+  arppu: number                 // 窗口内累计营收 ÷ 累计营收人数
+  newRevenueUsers: number       // 首次营收日期恰好为初始日期 + N 天的用户数
+}
+
+interface ILtvAnalysisRes {
+  // 营收事件定义（不含 total）；key 与请求 revenueEvents 的顺序一致
+  events: Array<{
+    key: string                 // event_0/event_1/...
+    eventName: string
+    valueProperty: string
+  }>
+
+  // 队列数据（每行一个 队列日期 × 维度组合）
+  cohorts: Array<{
+    cohortDate: string          // 用户最早初始事件日期
+    initialUsers: number        // 初始人数
+    windows: Array<{
+      day: number               // 窗口天数，0 表示当日
+      // key 为 event_0/event_1/... 或 total（各事件合并口径）
+      metrics: Record<string, ILtvWindowMetrics>
+    }>
+    dimensionValues?: Record<string, string>  // 指定 dimension 时返回
+  }>
+
+  // 合计数据；各窗口仅统计已完成对应观察期的成熟队列
+  summary: {
+    initialUsers: number
+    windows: Array<{
+      day: number
+      metrics: Record<string, ILtvWindowMetrics>
+    }>
+  }
+}
+```
+
+**示例请求**:
+
+```json
+{
+  "initialEvent": {
+    "eventName": "register_success"
+  },
+  "revenueEvents": [
+    {
+      "eventName": "purchase_success",
+      "valueProperty": "amount"
+    },
+    {
+      "eventName": "subscription_success",
+      "valueProperty": "price",
+      "coefficient": 0.7
+    }
+  ],
+  "timeRange": ["2026-10-01", "2026-10-01"],
+  "ltvWindows": [0],
+  "dimension": ["$channel"]
+}
+```
+
+**示例响应**:
+
+```json
+{
+  "events": [
+    {
+      "key": "event_0",
+      "eventName": "purchase_success",
+      "valueProperty": "amount"
+    },
+    {
+      "key": "event_1",
+      "eventName": "subscription_success",
+      "valueProperty": "price"
+    }
+  ],
+  "cohorts": [
+    {
+      "cohortDate": "2026-10-01",
+      "initialUsers": 1000,
+      "windows": [
+        {
+          "day": 0,
+          "metrics": {
+            "event_0": {
+              "arpu": 10,
+              "totalRevenue": 10000,
+              "dailyRevenue": 10000,
+              "dailyRevenueUsers": 250,
+              "cumulativeRevenueUsers": 250,
+              "arppu": 40,
+              "newRevenueUsers": 250
+            },
+            "event_1": {
+              "arpu": 3.5,
+              "totalRevenue": 3500,
+              "dailyRevenue": 3500,
+              "dailyRevenueUsers": 100,
+              "cumulativeRevenueUsers": 100,
+              "arppu": 35,
+              "newRevenueUsers": 100
+            },
+            "total": {
+              "arpu": 13.5,
+              "totalRevenue": 13500,
+              "dailyRevenue": 13500,
+              "dailyRevenueUsers": 300,
+              "cumulativeRevenueUsers": 300,
+              "arppu": 45,
+              "newRevenueUsers": 300
+            }
+          }
+        }
+      ],
+      "dimensionValues": { "$channel": "app_store" }
+    }
+  ],
+  "summary": {
+    "initialUsers": 1000,
+    "windows": [
+      {
+        "day": 0,
+        "metrics": {
+          "event_0": {
+            "arpu": 10,
+            "totalRevenue": 10000,
+            "dailyRevenue": 10000,
+            "dailyRevenueUsers": 250,
+            "cumulativeRevenueUsers": 250,
+            "arppu": 40,
+            "newRevenueUsers": 250
+          },
+          "event_1": {
+            "arpu": 3.5,
+            "totalRevenue": 3500,
+            "dailyRevenue": 3500,
+            "dailyRevenueUsers": 100,
+            "cumulativeRevenueUsers": 100,
+            "arppu": 35,
+            "newRevenueUsers": 100
+          },
+          "total": {
+            "arpu": 13.5,
+            "totalRevenue": 13500,
+            "dailyRevenue": 13500,
+            "dailyRevenueUsers": 300,
+            "cumulativeRevenueUsers": 300,
+            "arppu": 45,
+            "newRevenueUsers": 300
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+---
+
+### 2. 创建 LTV 数据下载任务
+
+**接口**: `POST /data-analysis/ltv/download`
+
+**描述**: 创建 LTV 分析数据的异步下载任务。任务进入 BullMQ 队列执行，完成后生成中文表头的 Excel 文件（包含队列日期、初始人数、维度列，以及各营收事件和 `total` 在各窗口的 LTV 指标）并上传至文件存储。
+
+**权限**: `data:analysis:export`
+
+**请求参数**: 与查询接口相同（`ILtvAnalysisReq`）
+
+**响应**:
+
+```typescript
+interface ISubmitDownloadTaskRes {
+  // 任务ID，用于查询任务进度
+  taskId: string
+}
+```
+
+**示例响应**:
+
+```json
+{
+  "taskId": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+}
+```
+
+---
+
+### 3. 查询 LTV 下载任务进度
+
+**接口**: `POST /data-analysis/ltv/download/task`
+
+**描述**: 查询 LTV 分析下载任务的进度和结果。任务状态保留 24 小时，过期后查询返回「任务不存在」。
+
+**权限**: `data:analysis:export`
+
+**请求参数**:
+
+```typescript
+interface IQueryDownloadTaskReq {
+  taskId: string
+}
+```
+
+**响应**:
+
+```typescript
+interface IQueryDownloadTaskRes {
+  // 任务状态：RUNNING-执行中 | SUCCESS-已完成 | FAIL-失败
+  status: 'SUCCESS' | 'FAIL' | 'RUNNING'
+  // 下载链接（status 为 SUCCESS 时返回）
+  downloadUrl?: string
+}
+```
+
+**示例请求**:
+
+```json
+{
+  "taskId": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+}
+```
+
+**示例响应**:
+
+```json
+{
+  "status": "SUCCESS",
+  "downloadUrl": "http://localhost:9000/downloads/LTV分析数据导出_f47ac10b-58cc-4372-a567-0e02b2c3d479.xlsx"
+}
+```
+
+---
+
 ## 👥 用户分群 API
 
 ### 1. 创建分群

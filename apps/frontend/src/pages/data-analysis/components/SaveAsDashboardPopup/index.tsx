@@ -3,7 +3,7 @@ import { Form, Input, Modal, Switch, message } from "antd"
 import { AnalysisType, DashboardType, ICreateDashboardReq, IUpdateDashboardReq } from "@pages/data-analysis/dashboard-config/type"
 import { createDashboard, updateDashboard } from "@pages/data-analysis/dashboard-config/services"
 import { useQuery } from "@/hooks"
-import { IEventAnalysisReq, IFunnelAnalysisReq, IUserPathAnalysisReq, IAttributionAnalysisReq, IUtmAnalysisReq, IRetentionAnalysisReq } from "@probe-x/shared-types/src"
+import { IEventAnalysisReq, IFunnelAnalysisReq, IUserPathAnalysisReq, IAttributionAnalysisReq, IUtmAnalysisReq, IRetentionAnalysisReq, ILtvAnalysisReq } from "@probe-x/shared-types/src"
 
 interface ISaveAsDashboardPopupProps {
   analysisType: AnalysisType
@@ -96,6 +96,8 @@ function SaveAsDashboardPopup(props: ISaveAsDashboardPopupProps) {
         config.utmAnalysis = fullQueryParams as IUtmAnalysisReq
       } else if (analysisType === AnalysisType.RETENTION) {
         config.retentionAnalysis = fullQueryParams as IRetentionAnalysisReq
+      } else if (analysisType === AnalysisType.LTV) {
+        config.ltvAnalysis = fullQueryParams as ILtvAnalysisReq
       }
 
       if (isEdit && editDashboardId) {
@@ -139,6 +141,7 @@ function SaveAsDashboardPopup(props: ISaveAsDashboardPopupProps) {
       [AnalysisType.ATTRIBUTION]: '归因分析',
       [AnalysisType.UTM]: 'UTM 分析',
       [AnalysisType.RETENTION]: '留存分析',
+      [AnalysisType.LTV]: 'LTV 分析',
     }
     return map[analysisType] || '分析'
   }, [analysisType])

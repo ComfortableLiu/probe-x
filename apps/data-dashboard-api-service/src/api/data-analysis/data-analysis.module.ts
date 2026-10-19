@@ -12,6 +12,7 @@ import { FunnelAnalysisService } from "./funnel-analysis.service"
 import { UserPathAnalysisService } from "./user-path-analysis.service"
 import { AttributionAnalysisService } from "./attribution-analysis.service"
 import { RetentionAnalysisService } from "./retention-analysis.service"
+import { LtvAnalysisService } from "./ltv-analysis.service"
 import { UserSegmentationService } from "./user-segmentation.service"
 import { SqlAnalysisService } from "./sql-analysis.service"
 import { UtmAnalysisService } from "./utm-analysis.service"
@@ -39,8 +40,8 @@ import {
     UtmModule,
   ],
   controllers: [DataAnalysisController],
-  providers: [EventAnalysisService, FunnelAnalysisService, UserPathAnalysisService, AttributionAnalysisService, RetentionAnalysisService, UserSegmentationService, SqlAnalysisService, UtmAnalysisService, QueryDownloadQueueProcessor, DataAnalysisRecordService],
-  exports: [DataAnalysisRecordService, EventAnalysisService, FunnelAnalysisService, UserPathAnalysisService, AttributionAnalysisService, RetentionAnalysisService, UserSegmentationService, SqlAnalysisService, UtmAnalysisService],
+  providers: [EventAnalysisService, FunnelAnalysisService, UserPathAnalysisService, AttributionAnalysisService, RetentionAnalysisService, LtvAnalysisService, UserSegmentationService, SqlAnalysisService, UtmAnalysisService, QueryDownloadQueueProcessor, DataAnalysisRecordService],
+  exports: [DataAnalysisRecordService, EventAnalysisService, FunnelAnalysisService, UserPathAnalysisService, AttributionAnalysisService, RetentionAnalysisService, LtvAnalysisService, UserSegmentationService, SqlAnalysisService, UtmAnalysisService],
 })
 export class DataAnalysisModule {
 }

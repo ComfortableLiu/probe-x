@@ -136,6 +136,7 @@ function DashboardConfig() {
       [AnalysisType.ATTRIBUTION]: '/data-analysis/attribution',
       [AnalysisType.UTM]: '/data-analysis/utm',
       [AnalysisType.RETENTION]: '/data-analysis/retention',
+      [AnalysisType.LTV]: '/data-analysis/ltv',
     }
     const route = routeMap[dashboard.analysisType]
     if (route) {
@@ -163,6 +164,7 @@ function DashboardConfig() {
       [AnalysisType.ATTRIBUTION]: '归因分析',
       [AnalysisType.UTM]: 'UTM 分析',
       [AnalysisType.RETENTION]: '留存分析',
+      [AnalysisType.LTV]: 'LTV 分析',
     }
     return map[type] || type
   }, [])

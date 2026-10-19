@@ -24,6 +24,7 @@ function GuidePopup(props: IGuidePopupProps) {
       [AnalysisType.ATTRIBUTION]: '/data-analysis/attribution',
       [AnalysisType.UTM]: '/data-analysis/utm',
       [AnalysisType.RETENTION]: '/data-analysis/retention',
+      [AnalysisType.LTV]: '/data-analysis/ltv',
     }
     const route = routeMap[analysisType]
     if (route) {
@@ -40,6 +41,7 @@ function GuidePopup(props: IGuidePopupProps) {
       [AnalysisType.ATTRIBUTION]: '归因分析',
       [AnalysisType.UTM]: 'UTM 分析',
       [AnalysisType.RETENTION]: '留存分析',
+      [AnalysisType.LTV]: 'LTV 分析',
     }
     return map[type] || type
   }, [])
@@ -92,6 +94,13 @@ function GuidePopup(props: IGuidePopupProps) {
             onClick={() => handleNavigate(AnalysisType.RETENTION)}
           >
             创建留存分析看板
+          </Button>
+          <Button
+            type="default"
+            block
+            onClick={() => handleNavigate(AnalysisType.LTV)}
+          >
+            创建 LTV 分析看板
           </Button>
         </div>
         <div style={{ marginTop: 24, padding: 12, background: 'var(--px-color-border-secondary)', borderRadius: 4 }}>

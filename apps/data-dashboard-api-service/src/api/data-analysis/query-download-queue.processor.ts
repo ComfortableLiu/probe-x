@@ -40,10 +40,13 @@ export class QueryDownloadQueueProcessor extends WorkerHost {
 
       // 流式处理查询结果，写入 Excel
       for await (const row of result) {
-        // 留存分析任务：将原始行转换为中文表头的网格行（对象 key 顺序即 Excel 列顺序），其他任务逻辑不变
-        const exportRow = job.data.analysisType === 'retention'
-          ? this.buildRetentionGridRow(row, job.data.retentionWindows || [], job.data.granularity)
-          : row
+        // 留存分析和 LTV 分析任务：将原始行转换为中文表头的网格行（对象 key 顺序即 Excel 列顺序），其他任务逻辑不变
+        let exportRow = row
+        if (job.data.analysisType === 'retention') {
+          exportRow = this.buildRetentionGridRow(row, job.data.retentionWindows || [], job.data.granularity)
+        } else if (job.data.analysisType === 'ltv') {
+          exportRow = this.buildLtvGridRow(row, job.data.ltvEventKeys || [], job.data.ltvWindows || [])
+        }
 
         // 第一次循环设置表头
         if (!isHeaderSet) {
@@ -150,6 +153,49 @@ export class QueryDownloadQueueProcessor extends WorkerHost {
         ? '0%'
         : `${Number(rate).toFixed(2)}%`
       gridRow[`第${day}${unitLabel}留存人数`] = Number(row[`retention_users_${day}d`]) || 0
+    })
+
+    return gridRow
+  }
+
+  /**
+   * 构建 LTV 分析下载的网格行（中文表头，对象 key 顺序即 Excel 列顺序）
+   * 列顺序：初始日期 → 初始人数 → 维度列（列名保持原样）→ 各事件、窗口的 LTV 指标
+   */
+  private buildLtvGridRow(
+    row: Record<string, any>,
+    ltvEventKeys: Array<{ key: string, label: string }>,
+    ltvWindows: number[],
+  ): Record<string, any> {
+    const gridRow: Record<string, any> = {
+      初始日期: row.cohort_date,
+      初始人数: row.initial_users,
+    }
+    const initialUsers = Number(row.initial_users) || 0
+
+    // 维度列：除初始字段和 LTV 指标列之外的列，追加在「初始人数」之后
+    Object.keys(row).forEach(key => {
+      if (key === 'cohort_date' || key === 'initial_users' || /^(event_\d+|total)_(cum_revenue|cum_users|daily_revenue|daily_users|new_users)_\d+d$/.test(key)) return
+      gridRow[key] = row[key]
+    })
+
+    // 指标列：按事件、窗口顺序，每个组合输出 7 列
+    ltvEventKeys.forEach(({ key, label }) => {
+      ltvWindows.forEach(day => {
+        const cumRevenue = Number(row[`${key}_cum_revenue_${day}d`]) || 0
+        const cumUsers = Number(row[`${key}_cum_users_${day}d`]) || 0
+        const dailyRevenue = Number(row[`${key}_daily_revenue_${day}d`]) || 0
+        const dailyUsers = Number(row[`${key}_daily_users_${day}d`]) || 0
+        const newUsers = Number(row[`${key}_new_users_${day}d`]) || 0
+
+        gridRow[`${label} LTV${day}日ARPU`] = (initialUsers === 0 ? 0 : cumRevenue / initialUsers).toFixed(2)
+        gridRow[`${label} LTV${day}日总营收`] = cumRevenue.toFixed(2)
+        gridRow[`${label} LTV${day}日累计营收人数`] = cumUsers
+        gridRow[`${label} LTV${day}日日营收`] = dailyRevenue.toFixed(2)
+        gridRow[`${label} LTV${day}日日营收人数`] = dailyUsers
+        gridRow[`${label} LTV${day}日ARPPU`] = (cumUsers === 0 ? 0 : cumRevenue / cumUsers).toFixed(2)
+        gridRow[`${label} LTV${day}日新增营收人数`] = newUsers
+      })
     })
 
     return gridRow

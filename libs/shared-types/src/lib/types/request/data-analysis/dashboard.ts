@@ -4,6 +4,7 @@ import { IUserPathAnalysisReq } from "./user-path"
 import { IAttributionAnalysisReq } from "./attribution"
 import { IUtmAnalysisReq } from "./utm"
 import { IRetentionAnalysisReq } from "./retention"
+import { ILtvAnalysisReq } from "./ltv"
 
 /**
  * 看板类型枚举
@@ -23,6 +24,7 @@ export enum AnalysisType {
   ATTRIBUTION = 'attribution', // 归因分析
   UTM = 'utm',             // UTM 分析
   RETENTION = 'retention',   // 留存分析
+  LTV = 'ltv',             // LTV 分析
 }
 
 /**
@@ -43,6 +45,8 @@ export interface IDashboardConfig {
   utmAnalysis?: IUtmAnalysisReq
   // 留存分析
   retentionAnalysis?: IRetentionAnalysisReq
+  // LTV 分析
+  ltvAnalysis?: ILtvAnalysisReq
   // 其他配置
   [key: string]: any
 }
