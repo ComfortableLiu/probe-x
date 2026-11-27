@@ -1,6 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
-import type { IAnyObj, IEventLog } from "@probe-x/shared-types/src"
-import { TOPIC_PRELIMINARY_DATA_PROCESSING_POINT_META } from "@probe-x/shared-types/src"
+import type { IAnalyticsUserRecord, IAnyObj, IEventLog } from "@probe-x/shared-types/src"
+import {
+  TOPIC_PRELIMINARY_DATA_PROCESSING_POINT_META,
+  TOPIC_PRELIMINARY_DATA_PROCESSING_USER_PROFILE,
+  USER_PROFILE_EVENT_NAME,
+} from "@probe-x/shared-types/src"
 import { ClientKafka } from "@nestjs/microservices"
 import { firstValueFrom } from "rxjs"
 import { v4 as uuidv4 } from "uuid"
@@ -47,6 +51,7 @@ export class PointService {
       return Promise.allSettled(events.map((event: any) => {
         const eventData = {
           ...event,
+          appId: data.appId || event.appId,
           ip: data.ip || event.ip,
           ua: data.ua || event.ua,
         }
@@ -77,11 +82,53 @@ export class PointService {
     }
   }
 
+  private async saveUserProfile(data: IAnyObj) {
+    const profile = data.rawData?.user
+    if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
+      throw new Error('Validation failed: rawData.user must be an object')
+    }
+
+    const rawUserId = profile.user_id
+    const hasValidUserId = (typeof rawUserId === 'string' && rawUserId.trim().length > 0) ||
+      (typeof rawUserId === 'number' && Number.isFinite(rawUserId))
+    if (!hasValidUserId) {
+      throw new Error('Validation failed: rawData.user.user_id is required')
+    }
+
+    const receivedAt = new Date()
+    const updatedAt = data.logTime ? new Date(data.logTime) : receivedAt
+    if (Number.isNaN(updatedAt.getTime())) {
+      throw new Error('Validation failed: logTime must be a valid date')
+    }
+
+    const record: IAnalyticsUserRecord = {
+      event_id: data.$event_id || uuidv4(),
+      app_id: String(data.appId || ''),
+      web_site: data.webSite,
+      user_id: String(rawUserId).trim(),
+      profile_json: JSON.stringify(profile),
+      updated_at: updatedAt,
+      received_at: receivedAt,
+    }
+    await firstValueFrom(
+      this.kafkaClient.emit(TOPIC_PRELIMINARY_DATA_PROCESSING_USER_PROFILE, {
+        key: record.user_id,
+        value: record,
+      }),
+    )
+    this.logger.log(`profile received: app_id=${record.app_id}, user_id=${record.user_id}, event_id=${record.event_id}`)
+    return true
+  }
+
   private async saveSingleEvent(data: IAnyObj) {
     // 校验必需参数
     const validation = this.validateBeaconData(data)
     if (!validation.isValid) {
       throw new Error(`Validation failed: ${validation.errors.join('\n')}`)
+    }
+
+    if (data.eventName === USER_PROFILE_EVENT_NAME) {
+      return this.saveUserProfile(data)
     }
 
     // 创建Event实体实例

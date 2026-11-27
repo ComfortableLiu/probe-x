@@ -1,0 +1,64 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: var(--px-spacing-lg);
+}
+
+.scopeNote {
+  color: var(--px-color-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.filterForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.actions {
+  min-height: 40px;
+}
+
+.dimensionList,
+.dimensionItem,
+.bucketList,
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bucketList {
+  padding-inline-start: 24px;
+}
+
+.bucketHint {
+  color: var(--px-color-text-secondary);
+  font-size: 12px;
+}
+
+.bucketRow {
+  row-gap: 8px;
+}
+
+.resultTitle {
+  margin-block: 8px;
+  font-weight: 600;
+}
+
+.tableRegion {
+  max-inline-size: 100%;
+  overflow: auto;
+}
+
+.tableRegion:focus-visible {
+  outline: 2px solid var(--px-color-primary);
+  outline-offset: 2px;
+}
+
+.summary {
+  padding-block-start: 12px;
+  font-weight: 600;
+}

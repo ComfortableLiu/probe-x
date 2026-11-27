@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from "react"
 import * as styles from "./styles.module.scss"
-import { DatePicker, Input, InputNumber, Select } from "antd"
+import { Button, DatePicker, Input, InputNumber, Select } from "antd"
+import type { SelectProps } from "antd"
 import { useModel } from "@/hooks"
 import { IPointState } from "@/store/models/point/type"
 import {
@@ -13,11 +14,19 @@ import { checkNumber } from "@probe-x/shared-utils/src"
 import dayjs from "dayjs"
 import { CopyOne, Delete } from "@icon-park/react"
 
+export interface IFilterPropertyItem {
+  propertyName: string
+  propertyType: MetaPropertyType
+  type?: MetaPropertyBusinessType
+  typeConflict?: boolean
+}
+
 interface IFilterItemProps {
   filterItem?: IAttributionAnalysisFilter
   onChange?: (value: IAttributionAnalysisFilter) => void
   onCopy?: () => void
   onRemove?: () => void
+  propertyList?: IFilterPropertyItem[]
 }
 
 // 各个类型的默认值
@@ -107,11 +116,13 @@ function FilterItem(props: IFilterItemProps) {
     onChange,
     onCopy,
     onRemove,
+    propertyList: customPropertyList,
   } = props
 
   const {
-    propertyList,
+    propertyList: storePropertyList,
   } = useModel<IPointState>('pointModel')
+  const propertyList = customPropertyList || storePropertyList
 
   // 渲染文本输入框
   const renderFilterTextInput = useMemo(() => (
@@ -299,7 +310,17 @@ function FilterItem(props: IFilterItemProps) {
   }, [filterItem, renderFilterInputElement, renderFilterTextInput])
 
   // 属性名的options
-  const propertyNameOptions = useMemo(() => {
+  const propertyNameOptions = useMemo<SelectProps['options']>(() => {
+    if (customPropertyList) {
+      return [{
+        label: <span>用户属性</span>,
+        options: propertyList.map(property => ({
+          label: `${property.propertyName}${property.typeConflict ? '（类型冲突）' : ''}`,
+          value: property.propertyName,
+          disabled: property.typeConflict,
+        })),
+      }]
+    }
     return [{
       label: <span>业务参数</span>,
       options: propertyList
@@ -317,7 +338,7 @@ function FilterItem(props: IFilterItemProps) {
           value: property.propertyName,
         })),
     }]
-  }, [propertyList])
+  }, [customPropertyList, propertyList])
 
   return (
     <div className={styles.container}>
@@ -357,14 +378,14 @@ function FilterItem(props: IFilterItemProps) {
       {renderFilterValueInput}
 
       <div className={styles.operate}>
-        <a href="#" className={styles.operateBtn} onClick={() => onCopy?.()}>
+        <Button type="link" htmlType="button" className={styles.operateBtn} onClick={() => onCopy?.()}>
           <CopyOne className={styles.icon} theme="outline" size="14" fill="currentColor" />
           复制
-        </a>
-        <a href="#" className={styles.operateBtn} onClick={() => onRemove?.()}>
+        </Button>
+        <Button type="link" htmlType="button" className={styles.operateBtn} onClick={() => onRemove?.()}>
           <Delete className={styles.icon} theme="outline" size="14" fill="currentColor" />
           移除
-        </a>
+        </Button>
       </div>
     </div>
   )

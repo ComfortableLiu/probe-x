@@ -1,5 +1,6 @@
-import { Injectable, OnApplicationShutdown, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
-import { IEventLog, IPreEventLog, IUserCacheData, TrackingNodeLevel, TrackingNodeType } from "@probe-x/shared-types/src"
+import { Injectable, OnApplicationShutdown, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common'
+import { IAnalyticsUserRecord, IEventLog, IPreEventLog, IUserCacheData, TrackingNodeLevel, TrackingNodeType } from "@probe-x/shared-types/src"
+import { UserProfileService } from './user-profile.service'
 import { ClickHouseService, RedisService, TrackingNodeEntity } from "@probe-x/shared-utils/src/lib/backend-common"
 import { recordPreliminaryCleaningOutcome } from "@probe-x/shared-utils/src/lib/backend-common/runtime-metrics"
 import { InjectRepository } from "@nestjs/typeorm"
@@ -59,6 +60,8 @@ export class KafkaConsumerService implements OnModuleInit, OnModuleDestroy, OnAp
     private readonly redisService: RedisService,
     @InjectRepository(TrackingNodeEntity)
     private trackingNodeRepository: Repository<TrackingNodeEntity>,
+    @Optional()
+    private readonly userProfileService?: UserProfileService,
   ) {
   }
 
@@ -402,6 +405,44 @@ export class KafkaConsumerService implements OnModuleInit, OnModuleDestroy, OnAp
     return {
       sessionId,
       utmInfo,
+    }
+  }
+
+  async handleUserProfile(event: IAnalyticsUserRecord, meta: EventMeta, commitOffsets: OffsetCommitter) {
+    this.offsetCommitter = commitOffsets
+    try {
+      if (!this.userProfileService) {
+        throw new Error('UserProfileService is not available')
+      }
+      await this.userProfileService.handle(event)
+      const progress = this.markOffsetCompleted(meta)
+      if (progress) {
+        await this.commitProgress(progress)
+      }
+    } catch (e) {
+      if (this.isRetryableError(e)) {
+        throw e
+      }
+      try {
+        await this.clickhouseService.insert('error_log', [{
+          data: JSON.stringify({
+            event_id: event.event_id,
+            app_id: event.app_id,
+            user_id: event.user_id,
+          }),
+          error_log: e instanceof Error
+            ? JSON.stringify({ message: e.message, stack: e.stack })
+            : String(e),
+          service_key: 'kafka-consumer.service -> handleUserProfile',
+          create_date: new Date(),
+        }])
+      } catch (logError) {
+        console.error('写入 error_log 失败:', logError)
+      }
+      const progress = this.markOffsetCompleted(meta)
+      if (progress) {
+        await this.commitProgress(progress)
+      }
     }
   }
 

@@ -11,6 +11,7 @@ import { Utils } from './utils'
 import { PluginManager } from './plugin-manager'
 import { SessionManager } from './session-manager'
 import { PerformanceMonitor } from './performance-monitor'
+import { USER_PROFILE_EVENT_NAME } from './constants'
 import type { GlobalProperties, ProbeXConfig, TrackOptions, UserProperties } from './types'
 
 class ProbeX {
@@ -168,13 +169,21 @@ class ProbeX {
    * 设置用户属性
    */
   setUser(userProperties: UserProperties): void {
-    this.config.set('userProperties', {
+    const mergedUserProperties = {
       ...this.config.get('userProperties', {}),
       ...userProperties,
-    })
+    }
+    this.config.set('userProperties', mergedUserProperties)
 
     // 触发插件钩子
     this.pluginManager.trigger('userSet', { userProperties })
+
+    const userId = mergedUserProperties.user_id
+    const hasValidUserId = (typeof userId === 'string' && userId.trim().length > 0) ||
+      (typeof userId === 'number' && Number.isFinite(userId))
+    if (Object.keys(userProperties).length > 0 && hasValidUserId) {
+      this.track(USER_PROFILE_EVENT_NAME, {}, { priority: 'high' })
+    }
   }
 
   /**

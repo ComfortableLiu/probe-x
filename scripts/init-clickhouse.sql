@@ -257,5 +257,33 @@ PARTITION BY toYYYYMM(`$date`)
 ORDER BY (`$date`, `$web_site`, `$device_id`, `$uid`, `$session_id`)
 SETTINGS index_granularity = 8192;
 
+-- ==================== 业务用户属性快照表 ====================
+-- 保留 profile 更新历史，分析查询按 (app_id, user_id) 和 (updated_at, event_id) 取最新快照；
+-- 不设置 TTL，避免用户仍在使用产品但历史 profile 到期后从属性分析中消失
+CREATE TABLE IF NOT EXISTS users (
+    event_id String COMMENT 'profile 上报事件 ID，端到端幂等键',
+    app_id LowCardinality(String) DEFAULT '' COMMENT '应用 ID',
+    web_site LowCardinality(String) DEFAULT '' COMMENT '网站域名',
+    user_id String COMMENT '业务用户 ID',
+    profile_json String COMMENT '完整用户属性快照（JSON）',
+    updated_at DateTime64(3) COMMENT '客户端 profile 更新时间',
+    received_at DateTime64(3) COMMENT '服务端接收时间'
+) ENGINE = MergeTree()
+ORDER BY (app_id, user_id, updated_at, event_id)
+SETTINGS index_granularity = 8192
+COMMENT '业务用户属性快照历史；查询时按应用和用户取最新快照';
+
+-- ==================== 用户属性元数据表 ====================
+-- 同一属性允许存在多个观察类型，查询端将类型冲突属性标记为不可分析
+CREATE TABLE IF NOT EXISTS user_property_meta (
+    app_id LowCardinality(String) DEFAULT '' COMMENT '应用 ID',
+    property_name String COMMENT '用户属性名',
+    property_type LowCardinality(String) COMMENT '观察到的属性类型',
+    last_seen_at DateTime64(3) COMMENT '最近接收时间'
+) ENGINE = MergeTree()
+ORDER BY (app_id, property_name, property_type)
+SETTINGS index_granularity = 8192
+COMMENT '用户属性及观察到的标量类型元数据';
+
 -- 完成提示
 SELECT 'Probe-X ClickHouse 数据库初始化完成！' AS message;

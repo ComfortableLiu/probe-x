@@ -54,6 +54,12 @@ describe('ProbeX SDK', () => {
   })
 
   describe('用户属性', () => {
+    let sendSpy: jest.SpyInstance
+
+    beforeEach(() => {
+      sendSpy = jest.spyOn((probeX as any).sender, 'send').mockImplementation(() => undefined)
+    })
+
     test('应该能够设置用户属性', () => {
       const userProps = {
         user_id: '12345',
@@ -76,6 +82,29 @@ describe('ProbeX SDK', () => {
         user_id: '12345',
         user_name: 'Test User',
       })
+    })
+
+    test('应该立即上报合并后的完整用户属性快照', () => {
+      probeX.setUser({ user_id: 0, user_name: 'Test User' })
+      probeX.setUser({ user_type: 'premium' })
+
+      expect(sendSpy).toHaveBeenCalledTimes(2)
+      const event = sendSpy.mock.calls[1][0]
+      expect(event.eventName).toBe('$user_profile_set')
+      expect(event.options.priority).toBe('high')
+      expect(event.user).toMatchObject({
+        user_id: 0,
+        user_name: 'Test User',
+        user_type: 'premium',
+      })
+    })
+
+    test('空调用或缺少有效用户 ID 时不应该上报', () => {
+      probeX.setUser({})
+      probeX.setUser({ user_name: 'Anonymous' })
+      probeX.setUser({ user_id: '' })
+
+      expect(sendSpy).not.toHaveBeenCalled()
     })
   })
 

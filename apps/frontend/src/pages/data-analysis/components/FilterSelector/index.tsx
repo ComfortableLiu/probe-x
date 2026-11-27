@@ -1,12 +1,13 @@
 import React, { CSSProperties, memo, useMemo } from "react"
 import * as style from "./styles.module.scss"
 import { IAttributionAnalysisFilter } from "@probe-x/shared-types/src"
-import FilterItem from "./components/FilterItem"
+import FilterItem, { IFilterPropertyItem } from "./components/FilterItem"
 
 interface IFilterSelectorProps {
   value?: IAttributionAnalysisFilter[]
   onChange?: (value: IAttributionAnalysisFilter[]) => void
   styles?: CSSProperties
+  propertyList?: IFilterPropertyItem[]
 }
 
 function FilterSelector(props: IFilterSelectorProps) {
@@ -15,6 +16,7 @@ function FilterSelector(props: IFilterSelectorProps) {
     value = [],
     onChange,
     styles,
+    propertyList,
   } = props
 
   // 渲染左侧标识
@@ -36,6 +38,7 @@ function FilterSelector(props: IFilterSelectorProps) {
         <FilterItem
           key={index}
           filterItem={item}
+          propertyList={propertyList}
           onChange={(filter) => {
             const list = [...value]
             list[index] = filter
@@ -54,7 +57,7 @@ function FilterSelector(props: IFilterSelectorProps) {
         />
       )
     })
-  }, [onChange, value])
+  }, [onChange, propertyList, value])
 
   if (!value?.length) {
     return null

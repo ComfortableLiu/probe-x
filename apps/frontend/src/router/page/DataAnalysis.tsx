@@ -44,6 +44,15 @@ export default {
     key: 'data-analysis-utm',
     component: lazy(() => import('@pages/data-analysis/utm/index')),
   }, {
+    name: '用户分析',
+    key: 'user-analysis',
+    children: [{
+      path: '/user-analysis/property',
+      name: '属性分析',
+      key: 'user-analysis-property',
+      component: lazy(() => import('@pages/user-analysis/property/index')),
+    }],
+  }, {
     path: '/data-analysis/sql',
     name: 'SQL 查询',
     key: 'data-analysis-sql',

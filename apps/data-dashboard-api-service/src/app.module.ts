@@ -30,6 +30,7 @@ import { AlertModule } from "@src/api/alert/alert.module"
 import { AuditLogModule } from "@src/api/audit-log/audit-log.module"
 import { UtmModule } from "@src/api/utm/utm.module"
 import { DashboardAuthGuard } from './guard/dashboard-auth.guard'
+import { UserAnalysisModule } from '@src/api/user-analysis/user-analysis.module'
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { DashboardAuthGuard } from './guard/dashboard-auth.guard'
     AlertModule,
     AuditLogModule,
     UtmModule,
+    UserAnalysisModule,
   ],
   providers: [{
     provide: APP_INTERCEPTOR,

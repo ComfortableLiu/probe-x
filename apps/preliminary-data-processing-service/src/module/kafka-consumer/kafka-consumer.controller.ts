@@ -1,8 +1,11 @@
 import { Controller } from '@nestjs/common'
 import { KafkaConsumerService } from "@src/module/kafka-consumer/kafka-consumer.service"
 import { Ctx, EventPattern, KafkaContext, Payload } from "@nestjs/microservices"
-import type { IEventLog } from "@probe-x/shared-types/src"
-import { TOPIC_PRELIMINARY_DATA_PROCESSING_POINT_META } from "@probe-x/shared-types/src"
+import type { IAnalyticsUserRecord, IEventLog } from "@probe-x/shared-types/src"
+import {
+  TOPIC_PRELIMINARY_DATA_PROCESSING_POINT_META,
+  TOPIC_PRELIMINARY_DATA_PROCESSING_USER_PROFILE,
+} from "@probe-x/shared-types/src"
 
 @Controller()
 export class KafkaConsumerController {
@@ -19,6 +22,23 @@ export class KafkaConsumerController {
     // 仅入内存缓冲就提交会在进程崩溃/OOM 时永久丢失缓冲区数据（main.ts 中 autoCommit 默认关闭）；
     // handleEvent 抛出可重试错误时不推进位点，消息等待重投
     await this.kafkaConsumerService.handleEvent(
+      event,
+      {
+        topic: context.getTopic(),
+        partition: context.getPartition(),
+        offset: Number(message.offset),
+      },
+      (offsets) => context.getConsumer().commitOffsets(offsets),
+    )
+  }
+
+  @EventPattern(TOPIC_PRELIMINARY_DATA_PROCESSING_USER_PROFILE)
+  async handleUserProfile(
+    @Payload() event: IAnalyticsUserRecord,
+    @Ctx() context: KafkaContext,
+  ) {
+    const message = context.getMessage()
+    await this.kafkaConsumerService.handleUserProfile(
       event,
       {
         topic: context.getTopic(),
