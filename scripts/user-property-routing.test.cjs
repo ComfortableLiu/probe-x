@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 require('ts-node').register({
   transpileOnly: true,
   skipProject: true,
-  compilerOptions: { target: 'ES2022', module: 'CommonJS', moduleResolution: 'node', esModuleInterop: true },
+  compilerOptions: { target: 'ES2022', module: 'CommonJS', moduleResolution: 'node', esModuleInterop: true, jsx: 'react' },
 })
 const {
   flattenRouteTree,
@@ -16,13 +16,13 @@ const routes = [
     name: '数据分析',
     children: [
       { key: 'data-analysis-event', name: '事件分析', path: '/data-analysis/event', ...page },
-      {
-        key: 'user-analysis',
-        name: '用户分析',
-        children: [
-          { key: 'user-analysis-property', name: '属性分析', path: '/user-analysis/property', alias: ['/property-alias'], ...page },
-        ],
-      },
+    ],
+  },
+  {
+    key: 'user-analysis',
+    name: '用户分析',
+    children: [
+      { key: 'user-analysis-property', name: '属性分析', path: '/user-analysis/property', alias: ['/property-alias'], ...page },
     ],
   },
   {
@@ -39,7 +39,7 @@ const routes = [
 const flattened = flattenRouteTree(routes)
 const property = flattened.find(item => item.route.key === 'user-analysis-property')
 assert.equal(property.fullPath, '/user-analysis/property')
-assert.deepEqual(property.ancestorKeys, ['data-analysis', 'user-analysis'])
+assert.deepEqual(property.ancestorKeys, ['user-analysis'])
 assert.deepEqual(property.fullAliases, ['/property-alias'])
 
 const event = flattened.find(item => item.route.key === 'data-analysis-event')
@@ -56,5 +56,19 @@ assert.deepEqual(buildPageAliases('/user-analysis/property', ['/property-alias']
 const hidden = flattenRouteTree([{ key: 'group', name: 'group', children: [] }])
 assert.equal(hidden[0].fullPath, undefined)
 assert.deepEqual(hidden[0].ancestorKeys, [])
+
+const routePages = require('../apps/frontend/src/router/page/index.ts').default
+const topLevelUserAnalysis = routePages.find(item => item.key === 'user-analysis')
+assert.ok(topLevelUserAnalysis, '用户分析应注册为一级目录')
+assert.equal(topLevelUserAnalysis.path, undefined)
+
+const dataAnalysisRoutes = routePages.find(item => item.key === 'data-analysis')
+assert.ok(dataAnalysisRoutes, '数据分析一级目录应保留')
+assert.equal(dataAnalysisRoutes.children.some(item => item.key === 'user-analysis'), false, '用户分析不应继续嵌套在数据分析下')
+
+const actualProperty = flattenRouteTree([topLevelUserAnalysis]).find(item => item.route.key === 'user-analysis-property')
+assert.ok(actualProperty, '用户分析下应保留属性分析')
+assert.equal(actualProperty.fullPath, '/user-analysis/property')
+assert.deepEqual(actualProperty.ancestorKeys, ['user-analysis'])
 
 console.log('递归菜单与路由测试通过')
