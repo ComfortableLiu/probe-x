@@ -1,0 +1,52 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.nameText {
+  color: var(--px-color-text-primary);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.subText {
+  margin-top: 4px;
+  color: var(--px-color-text-tertiary);
+  font-size: 12px;
+  word-break: break-word;
+}
+
+.ruleSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.ruleLine {
+  padding: 4px 8px;
+  color: var(--px-color-text-primary);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--px-color-bg-table-header);
+  border-radius: var(--px-radius-sm);
+}
+
+.rawJson {
+  margin: 0;
+  padding: 8px;
+  color: var(--px-color-text-secondary);
+  font-family: var(--px-font-family-code);
+  font-size: 12px;
+  background: var(--px-color-bg-layout);
+  border-radius: var(--px-radius-sm);
+  white-space: pre-wrap;
+  word-break: break-all;
+}

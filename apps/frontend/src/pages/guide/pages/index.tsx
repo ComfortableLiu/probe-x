@@ -1,14 +1,18 @@
 import React from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Button, Card, Collapse, Space } from "antd"
-import { ArrowRightOutlined, BarChartOutlined, DatabaseOutlined, EnvironmentOutlined } from "@ant-design/icons"
+import { ApiOutlined, ArrowRightOutlined, BarChartOutlined, DashboardOutlined, DatabaseOutlined, EnvironmentOutlined, SettingOutlined, UserOutlined } from "@ant-design/icons"
 import { guideCategories } from "../catalog"
 import * as styles from "../styles.module.scss"
 
 const categoryIcons: Record<string, React.ReactNode> = {
+  workbench: <DashboardOutlined />,
+  sdk: <ApiOutlined />,
   'data-analysis': <BarChartOutlined />,
+  'user-analysis': <UserOutlined />,
   'system-data': <DatabaseOutlined />,
   'point-manage': <EnvironmentOutlined />,
+  'system-config': <SettingOutlined />,
 }
 const quickSteps = [
   { title: '规范埋点位置', path: '/guide/point-manage/spm', description: '先理解 SPM / SCM 编码，再在业务中接入事件采集。' },
@@ -28,6 +32,7 @@ function GuideIndex() {
         <p>查找功能的操作步骤，理解数据统计口径，排查采集与清洗过程中的常见问题。</p>
         <Space wrap size={12}>
           <Button type="primary" onClick={() => navigate('/guide/data-analysis/event')}>开始事件分析 <ArrowRightOutlined /></Button>
+          <Button onClick={() => navigate('/guide/sdk/web')}>查看 Web SDK 埋点指南</Button>
           <Button onClick={() => navigate('/guide/system-data/overview')}>检查系统运行状态</Button>
         </Space>
       </section>
@@ -73,6 +78,7 @@ function GuideIndex() {
           ))}
         </div>
         <p>最终清洗支持手动调度和按配置自动调度，只处理今天之前的日期。分析结果是否可用，需要结合最终清洗进度和所选事件日期判断。<Link to="/guide/system-data/computing-node">查看清洗与并发说明 <ArrowRightOutlined /></Link></p>
+        <p>业务端接入埋点时，自定义事件属性需要先建列才会写入事件表，用户属性 <code>user_id</code> 与 SPM / UTM 编码也有明确格式要求。<Link to="/guide/sdk/web">查看 Web SDK 埋点指南 <ArrowRightOutlined /></Link></p>
       </Card>
 
       <section aria-label="常见问题">

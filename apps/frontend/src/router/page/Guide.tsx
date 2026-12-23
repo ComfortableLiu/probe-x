@@ -12,6 +12,29 @@ export default {
   },
   component: lazy(() => import('@pages/guide/index')),
   children: [
+    // 首页与看板说明
+    {
+      path: '/overview/home',
+      name: '首页说明',
+      key: 'guide-overview-home',
+      component: lazy(() => import('@pages/guide/pages/overview/home/index')),
+      meta: { isHidden: true },
+    },
+    {
+      path: '/overview/dashboard',
+      name: '看板说明',
+      key: 'guide-overview-dashboard',
+      component: lazy(() => import('@pages/guide/pages/overview/dashboard/index')),
+      meta: { isHidden: true },
+    },
+    // SDK 埋点说明
+    {
+      path: '/sdk/web',
+      name: 'Web SDK 埋点指南',
+      key: 'guide-sdk-web',
+      component: lazy(() => import('@pages/guide/pages/sdk/web/index')),
+      meta: { isHidden: true },
+    },
     // 数据分析说明
     {
       path: '/data-analysis/funnel',
@@ -125,7 +148,53 @@ export default {
       component: lazy(() => import('@pages/guide/pages/system-data/computing-node/index')),
       meta: { isHidden: true },
     },
-    // 点位管理说明
+    {
+      path: '/system-data/alert',
+      name: '告警管理说明',
+      key: 'guide-system-data-alert',
+      component: lazy(() => import('@pages/guide/pages/system-data/alert/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    // 用户分析说明
+    {
+      path: '/user-analysis/property',
+      name: '属性分析说明',
+      key: 'guide-user-analysis-property',
+      component: lazy(() => import('@pages/guide/pages/user-analysis/property/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
+      path: '/user-analysis/portrait',
+      name: '用户群画像分析说明',
+      key: 'guide-user-analysis-portrait',
+      component: lazy(() => import('@pages/guide/pages/user-analysis/portrait/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    // 埋点管理说明
+    {
+      path: '/point-manage/event',
+      name: '事件管理说明',
+      key: 'guide-point-manage-event',
+      component: lazy(() => import('@pages/guide/pages/point-manage/event/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
+      path: '/point-manage/property',
+      name: '属性管理说明',
+      key: 'guide-point-manage-property',
+      component: lazy(() => import('@pages/guide/pages/point-manage/property/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
     {
       path: '/point-manage/spm',
       name: 'SPM管理说明',
@@ -140,6 +209,79 @@ export default {
       name: 'SCM管理说明',
       key: 'guide-point-manage-scm',
       component: lazy(() => import('@pages/guide/pages/point-manage/scm/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
+      path: '/point-manage/utm',
+      name: 'UTM管理说明',
+      key: 'guide-point-manage-utm',
+      component: lazy(() => import('@pages/guide/pages/point-manage/utm/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
+      path: '/point-manage/basic-coding',
+      name: '基础编码管理说明',
+      key: 'guide-point-manage-basic-coding',
+      component: lazy(() => import('@pages/guide/pages/point-manage/basic-coding/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    // 系统设置说明
+    {
+      path: '/system-config/user',
+      name: '用户管理说明',
+      key: 'guide-system-config-user',
+      component: lazy(() => import('@pages/guide/pages/system-config/user/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
+      path: '/system-config/system',
+      name: '系统管理说明',
+      key: 'guide-system-config-system',
+      component: lazy(() => import('@pages/guide/pages/system-config/system/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
+      path: '/system-config/role',
+      name: '角色管理说明',
+      key: 'guide-system-config-role',
+      component: lazy(() => import('@pages/guide/pages/system-config/role/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
+      path: '/system-config/general',
+      name: '通用设置说明',
+      key: 'guide-system-config-general',
+      component: lazy(() => import('@pages/guide/pages/system-config/general/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
+      path: '/system-config/audit-log',
+      name: '审计日志说明',
+      key: 'guide-system-config-audit-log',
+      component: lazy(() => import('@pages/guide/pages/system-config/audit-log/index')),
+      meta: {
+        isHidden: true,
+      },
+    },
+    {
+      path: '/system-config/account',
+      name: '个人中心说明',
+      key: 'guide-system-config-account',
+      component: lazy(() => import('@pages/guide/pages/system-config/account/index')),
       meta: {
         isHidden: true,
       },

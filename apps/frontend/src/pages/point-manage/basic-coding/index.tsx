@@ -7,7 +7,7 @@ function BasicCodingManage() {
 
   return (
     <div className={styles.container}>
-      <PageHeader title="基础编码管理" />
+      <PageHeader title="基础编码管理" guidePath="/guide/point-manage/basic-coding" />
       <div className={styles.cell}>
         <h3 className={styles.title}>业务线/站点</h3>
         <BusinessSite />

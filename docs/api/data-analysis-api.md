@@ -504,6 +504,8 @@ interface IQueryDownloadTaskRes {
 
 ## 👥 用户分群 API
 
+> **说明：** 本节描述的 `/api/data-analysis/segment/create`、`/api/data-analysis/segment/query`、`/api/data-analysis/segment/export` 是早期用户分群接口：规则算出的用户 ID 仅缓存在 Redis（TTL 3600 秒，约 1 小时，最多缓存前 1,000,000 个用户），没有持久化分群列表与分群元数据管理，前端「用户群画像分析」不依赖这组接口。正式可保存、可复用、可管理（支持个人/公开可见性、成员快照与手动重算）的用户分群接口，以及完整的用户群画像分析接口（`/api/user-analysis/portrait` 前缀），请见 [用户群画像分析 API](./user-portrait-analysis-api.md)。
+
 ### 1. 创建分群
 
 **接口**: `POST /data-analysis/segment/create`

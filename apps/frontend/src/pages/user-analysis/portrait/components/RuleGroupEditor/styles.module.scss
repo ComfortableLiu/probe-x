@@ -1,0 +1,130 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  overflow: visible;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hintText {
+  color: var(--px-color-text-secondary);
+  font-size: 12px;
+}
+
+.groupList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.groupCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: var(--px-color-bg-container);
+  border: 1px solid var(--px-color-border-secondary);
+  border-radius: var(--px-radius-base);
+  overflow: visible;
+}
+
+.groupHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.groupTitle {
+  color: var(--px-color-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.conditionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.conditionRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.logicCol {
+  display: flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  padding-top: 6px;
+}
+
+.startDot {
+  width: 8px;
+  height: 8px;
+  background: var(--px-color-primary);
+  border-radius: 50%;
+}
+
+.logicTag {
+  margin-inline-end: 0;
+}
+
+.conditionBody {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+}
+
+.filterItemWrap {
+  max-width: 100%;
+  padding-bottom: 2px;
+  overflow-x: auto;
+}
+
+.behaviorCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--px-color-bg-table-header);
+  border: 1px dashed var(--px-color-border);
+  border-radius: var(--px-radius-sm);
+  overflow: visible;
+}
+
+.behaviorMainRow {
+  width: 100%;
+}
+
+.eventFilterSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldLabel {
+  color: var(--px-color-text-secondary);
+  font-size: 12px;
+}
+
+.emptyHint {
+  padding: 12px;
+  color: var(--px-color-text-tertiary);
+  font-size: 12px;
+  text-align: center;
+  background: var(--px-color-bg-table-header);
+  border-radius: var(--px-radius-sm);
+}

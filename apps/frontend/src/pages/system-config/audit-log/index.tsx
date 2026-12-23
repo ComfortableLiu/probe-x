@@ -120,7 +120,7 @@ function AuditLog() {
 
   return (
     <div className={styles.auditLog}>
-      <PageHeader title="审计日志" onRefresh={handleRefresh} loading={loading.systemConfigAuditLogModel?.getAuditLogList} />
+      <PageHeader title="审计日志" onRefresh={handleRefresh} loading={loading.systemConfigAuditLogModel?.getAuditLogList} guidePath="/guide/system-config/audit-log" />
       <p className={styles.description}>
         系统自动记录所有写操作的审计日志，包括创建、更新、删除等操作。支持按时间、用户、操作类型筛选。
       </p>

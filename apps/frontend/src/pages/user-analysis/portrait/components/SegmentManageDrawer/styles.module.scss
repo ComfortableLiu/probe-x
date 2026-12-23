@@ -1,0 +1,98 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ruleBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ruleSummaryText {
+  color: var(--px-color-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ruleLines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  padding: 8px 12px;
+  overflow-y: auto;
+  color: var(--px-color-text-secondary);
+  font-size: 12px;
+  background: var(--px-color-bg-table-header);
+  border-radius: var(--px-radius-sm);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tipText {
+  color: var(--px-color-text-tertiary);
+  font-size: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.nameText {
+  color: var(--px-color-text-primary);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.subText {
+  margin-top: 4px;
+  color: var(--px-color-text-tertiary);
+  font-size: 12px;
+  word-break: break-word;
+}
+
+.hintText {
+  color: var(--px-color-text-tertiary);
+  font-size: 12px;
+}
+
+.errorLink {
+  color: var(--px-color-error);
+  font-size: 12px;
+  cursor: help;
+}
+
+.errorText {
+  color: var(--px-color-error);
+  word-break: break-word;
+}
+
+.detailRuleBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  background: var(--px-color-bg-table-header);
+  border: 1px solid var(--px-color-border-secondary);
+  border-radius: var(--px-radius-base);
+}
+
+.detailRuleTitle {
+  color: var(--px-color-text-primary);
+  font-weight: 500;
+}
+
+.detailRuleLine {
+  color: var(--px-color-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

@@ -230,6 +230,7 @@ function RoleManage() {
         title="角色管理"
         onRefresh={handleRefresh}
         loading={loading.systemConfigRoleManageModel.getRoleList}
+        guidePath="/guide/system-config/role"
       />
       <p className={styles.description}>
         管理系统角色，包括角色的创建、编辑、删除和权限分配。用于定义系统中的角色，为角色分配权限，实现基于角色的访问控制（RBAC）。

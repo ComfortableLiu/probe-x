@@ -121,6 +121,7 @@ function ScmManage() {
         title="SCM管理"
         onRefresh={handleRefresh}
         loading={loading.pointManageScmModel.getScmNodeList}
+        guidePath="/guide/point-manage/scm"
       />
 
       <Collapse

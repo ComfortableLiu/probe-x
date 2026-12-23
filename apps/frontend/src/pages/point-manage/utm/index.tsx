@@ -233,6 +233,7 @@ function UtmManage() {
         title="UTM 管理"
         onRefresh={handleRefresh}
         loading={loading.pointManageUtmModel?.getUtmList}
+        guidePath="/guide/point-manage/utm"
       />
       <p className={styles.description}>
         系统会把埋点上报里出现过的 UTM 取值按维度统计进来。这里可以给取值起别名、写描述，

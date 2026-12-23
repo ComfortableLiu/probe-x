@@ -82,11 +82,17 @@ export class ClickHouseService {
   }
 
   /**
-   * 执行 DDL 语句（建表、删表等）
+   * 执行 DDL 语句（建表、删表、INSERT ... SELECT 等）
    * @param query DDL 语句
+   * @param params 查询参数（可选）
+   * @param settings ClickHouse 查询设置（可选），如 max_execution_time
    */
-  async executeDDL(query: string): Promise<any> {
-    return this.clickhouseClient.command({ query })
+  async executeDDL(query: string, params?: Record<string, any>, settings?: ClickHouseSettings): Promise<any> {
+    return this.clickhouseClient.command({
+      query,
+      query_params: params,
+      ...(settings !== undefined ? { clickhouse_settings: settings } : {}),
+    })
   }
 
   /**

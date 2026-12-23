@@ -1,0 +1,110 @@
+.card {
+  min-width: 0;
+  background: var(--px-color-bg-container, #fff);
+  border: 1px solid var(--px-color-border-secondary, #f0f0f0);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.isCross {
+  grid-column: 1 / -1;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titleBlock {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--px-color-text-primary, #222);
+  word-break: break-word;
+}
+
+.meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--px-color-text-tertiary, #999);
+  word-break: break-word;
+}
+
+.controlLabel {
+  font-size: 12px;
+  color: var(--px-color-text-secondary, #666);
+  white-space: nowrap;
+}
+
+.fallbackTip {
+  font-size: 12px;
+  color: var(--px-color-text-secondary, #666);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.body {
+  min-width: 0;
+}
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.crossGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+.subChart {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--px-color-border-secondary, #f0f0f0);
+  border-radius: 6px;
+  background: var(--px-color-bg-container, #fff);
+}
+
+.subTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--px-color-text-primary, #222);
+}
+
+.subMeta {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--px-color-text-tertiary, #999);
+}
+
+.mergedNote {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--px-color-text-tertiary, #999);
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .chartGrid,
+  .crossGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

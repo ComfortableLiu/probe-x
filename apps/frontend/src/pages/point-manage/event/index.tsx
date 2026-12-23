@@ -169,6 +169,7 @@ function EventManage() {
         title="事件管理"
         onRefresh={handleRefresh}
         loading={loading.pointManageEventModel.getEventList}
+        guidePath="/guide/point-manage/event"
       />
       <FormComponent
         formItems={formItems}

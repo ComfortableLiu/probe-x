@@ -137,6 +137,7 @@ function ScmManage() {
         title="SPM管理"
         onRefresh={handleRefresh}
         loading={loading.pointManageSpmModel.getSpmNodeList}
+        guidePath="/guide/point-manage/spm"
       />
       <FormComponent formItems={formItems} />
 

@@ -57,6 +57,7 @@ function PermissionList() {
           title="权限列表"
           onRefresh={handleRefresh}
           loading={loading}
+          guidePath="/guide/system-config/role"
         />
         <p className={styles.description}>
           展示系统中所有权限的树形结构，按层级组织（页面 {'->'} 功能 {'->'} 子功能）。此页面为只读，如需修改权限请前往权限管理页面。

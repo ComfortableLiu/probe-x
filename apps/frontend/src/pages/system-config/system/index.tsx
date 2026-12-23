@@ -154,6 +154,7 @@ function SystemManage() {
         title="系统管理"
         onRefresh={handleRefresh}
         loading={loading.systemConfigSystemManageModel.getSystemList}
+        guidePath="/guide/system-config/system"
       />
       <p className={styles.description}>
         系统信息与SPM业务线/站点（第一层节点）强绑定，系统标识、名称、描述及关联SPM节点均由SPM管理页面维护。

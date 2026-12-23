@@ -1,6 +1,7 @@
 import React, { ReactNode } from "react"
+import { useNavigate } from "react-router-dom"
 import { Button } from "antd"
-import { Refresh } from "@icon-park/react"
+import { Help, Refresh } from "@icon-park/react"
 import * as styles from "./styles.module.scss"
 
 interface IPageHeaderProps {
@@ -12,6 +13,8 @@ interface IPageHeaderProps {
   loading?: boolean
   /** 右侧内容（如日期选择器等） */
   extra?: ReactNode
+  /** 对应系统说明页路径（传入后在右侧显示「说明」入口） */
+  guidePath?: string
   /** 自定义类名 */
   className?: string
 }
@@ -26,8 +29,11 @@ function PageHeader(props: IPageHeaderProps) {
     onRefresh,
     loading = false,
     extra,
+    guidePath,
     className = "",
   } = props
+
+  const navigate = useNavigate()
 
   return (
     <div className={`${styles.pageHeader} ${className}`}>
@@ -44,9 +50,19 @@ function PageHeader(props: IPageHeaderProps) {
           />
         )}
       </div>
-      {extra && (
+      {(extra || guidePath) && (
         <div className={styles.extraSection}>
           {extra}
+          {guidePath && (
+            <Button
+              type="link"
+              onClick={() => navigate(guidePath)}
+              title="查看页面说明"
+            >
+              <Help theme="outline" size="16" fill="currentColor" />
+              说明
+            </Button>
+          )}
         </div>
       )}
     </div>

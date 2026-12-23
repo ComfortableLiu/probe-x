@@ -24,7 +24,7 @@ function UserPropertyAnalysis() {
 
   return (
     <div className={styles.container}>
-      <DataAnalysisHeader title="属性分析" updateTime={updateTime} />
+      <DataAnalysisHeader title="属性分析" updateTime={updateTime} guidePath="/guide/user-analysis/property" />
       <div className={styles.scopeNote}>
         仅统计成功上报过用户属性的业务用户，与事件分析中的任意事件用户数可能不同。没有默认接入时间，请通过日期类型用户属性记录。
       </div>

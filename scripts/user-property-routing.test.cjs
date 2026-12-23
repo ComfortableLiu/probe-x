@@ -71,4 +71,18 @@ assert.ok(actualProperty, '用户分析下应保留属性分析')
 assert.equal(actualProperty.fullPath, '/user-analysis/property')
 assert.deepEqual(actualProperty.ancestorKeys, ['user-analysis'])
 
+const portraitRoute = flattenRouteTree([topLevelUserAnalysis]).find(item => item.route.key === 'user-analysis-portrait')
+assert.ok(portraitRoute, '用户分析下应注册用户群画像分析路由')
+assert.equal(topLevelUserAnalysis.path, undefined)
+assert.equal(portraitRoute.fullPath, '/user-analysis/portrait')
+assert.deepEqual(portraitRoute.ancestorKeys, ['user-analysis'])
+assert.ok(
+  buildPageAliases(portraitRoute.fullPath, portraitRoute.fullAliases).includes('/user-analysis/portrait.html'),
+  '用户群画像路由页面别名应包含 /user-analysis/portrait.html',
+)
+
+const actualPropertyStillThere = flattenRouteTree([topLevelUserAnalysis]).find(item => item.route.key === 'user-analysis-property')
+assert.ok(actualPropertyStillThere, '用户群画像路由添加后仍应保留属性分析路由')
+assert.equal(actualPropertyStillThere.fullPath, '/user-analysis/property')
+
 console.log('递归菜单与路由测试通过')

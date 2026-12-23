@@ -8,10 +8,18 @@ export default {
   meta: {
     icon: <User theme="outline" size="16" fill="currentColor" />,
   },
-  children: [{
-    path: '/user-analysis/property',
-    name: '属性分析',
-    key: 'user-analysis-property',
-    component: lazy(() => import('@pages/user-analysis/property/index')),
-  }],
+  children: [
+    {
+      path: '/user-analysis/property',
+      name: '属性分析',
+      key: 'user-analysis-property',
+      component: lazy(() => import('@pages/user-analysis/property/index')),
+    },
+    {
+      path: '/user-analysis/portrait',
+      name: '用户群画像分析',
+      key: 'user-analysis-portrait',
+      component: lazy(() => import('@pages/user-analysis/portrait')),
+    },
+  ],
 } as IRouteItem

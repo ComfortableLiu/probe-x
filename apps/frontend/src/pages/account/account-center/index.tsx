@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { Row, Col, Form, Input, Button, message, Space, Tag, Collapse, List, Typography } from "antd"
-import { EditOutlined, SaveOutlined, CloseOutlined, LockOutlined, UserOutlined, SafetyOutlined } from "@ant-design/icons"
+import { EditOutlined, SaveOutlined, CloseOutlined, LockOutlined, UserOutlined, SafetyOutlined, QuestionCircleOutlined } from "@ant-design/icons"
 import { useModel, useLoading } from "@/hooks"
 import { useDispatch } from "react-redux"
 import { IUserModel } from "@/store/models/user/type"
@@ -18,6 +19,7 @@ const { Text, Title } = Typography
  * 用途：用户管理自己的账户信息，包括邮箱、昵称和密码修改
  */
 function AccountCenter() {
+  const navigate = useNavigate()
   const dispatch = useDispatch<Dispatch>()
   const loading = useLoading()
   const { userInfo, permissionInfo } = useModel<IUserModel>('userModel')
@@ -111,8 +113,18 @@ function AccountCenter() {
 
   return (
     <div className={styles.accountCenter}>
-      <Title level={2}>个人中心</Title>
-      
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <Title level={2} style={{ margin: 0 }}>个人中心</Title>
+        <Button
+          type="link"
+          icon={<QuestionCircleOutlined />}
+          onClick={() => navigate('/guide/system-config/account')}
+          title="查看页面说明"
+        >
+          说明
+        </Button>
+      </div>
+
       <Row gutter={[24, 24]}>
         {/* 左侧：基本信息 */}
         <Col xs={24} lg={16}>

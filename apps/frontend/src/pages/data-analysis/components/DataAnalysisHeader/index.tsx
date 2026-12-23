@@ -11,6 +11,7 @@ interface IDataAnalysisHeaderProps {
   download?: () => void
   onSaveAsDashboard?: () => void
   guidePath?: string
+  extra?: React.ReactNode
 }
 
 function DataAnalysisHeader(props: IDataAnalysisHeaderProps) {
@@ -21,6 +22,7 @@ function DataAnalysisHeader(props: IDataAnalysisHeaderProps) {
     download,
     onSaveAsDashboard,
     guidePath,
+    extra,
   } = props
 
   const navigate = useNavigate()
@@ -80,7 +82,8 @@ function DataAnalysisHeader(props: IDataAnalysisHeaderProps) {
     <div className={styles.header}>
       <div className={styles.title}>{title}</div>
       {renderUpdateTime}
-      <div className={styles.actions}>
+      <div className={styles.actions} style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        {extra}
         {renderSaveAsDashboardButton}
         {renderGuideButton}
         {renderDownloadButton}

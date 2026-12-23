@@ -1,0 +1,47 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.label {
+  color: var(--px-color-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.hint {
+  color: var(--px-color-text-tertiary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tgiHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tgiBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  background: var(--px-color-bg-table-header);
+  border-radius: var(--px-radius-base);
+}
+
+.errorText {
+  margin-top: 4px;
+  color: var(--px-color-error);
+  font-size: 12px;
+}

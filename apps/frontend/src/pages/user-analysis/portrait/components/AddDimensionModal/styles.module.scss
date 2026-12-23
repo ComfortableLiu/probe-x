@@ -1,0 +1,109 @@
+.modalBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: visible;
+}
+
+.progressBar {
+  padding: 8px 0 4px;
+}
+
+.formContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 4px;
+  overflow: visible;
+}
+
+.formRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fieldLabel {
+  color: var(--px-color-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.fieldBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.groupingBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.bucketList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.bucketRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hint {
+  color: var(--px-color-text-tertiary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.errorText {
+  color: var(--px-color-error);
+  font-size: 12px;
+}
+
+.crossColumns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+.crossCard {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--px-color-bg-table-header);
+  border: 1px solid var(--px-color-border-secondary);
+  border-radius: var(--px-radius-base);
+  overflow: visible;
+}
+
+.cardTitle {
+  color: var(--px-color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.filterBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}

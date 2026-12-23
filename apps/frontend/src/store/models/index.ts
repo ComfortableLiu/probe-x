@@ -20,6 +20,7 @@ import dataAnalysisAttributionModel from "@pages/data-analysis/attribution/model
 import dataAnalysisUtmModel from "@pages/data-analysis/utm/model"
 import dataAnalysisSqlModel from "@pages/data-analysis/sql/model"
 import userPropertyAnalysisModel from "@pages/user-analysis/property/model"
+import userPortraitAnalysisModel from "@pages/user-analysis/portrait/model"
 
 import systemDataAnalysisModel from "@pages/system-data/analysis/model"
 import computingNodeModel from "@pages/system-data/computing-node/model"
@@ -62,6 +63,7 @@ export interface RootModel extends Models<RootModel> {
   dataAnalysisUtmModel: typeof dataAnalysisUtmModel
   dataAnalysisSqlModel: typeof dataAnalysisSqlModel
   userPropertyAnalysisModel: typeof userPropertyAnalysisModel
+  userPortraitAnalysisModel: typeof userPortraitAnalysisModel
 
   // 系统数据
   computingNodeModel: typeof computingNodeModel
@@ -99,6 +101,7 @@ export const models: RootModel = {
   dataAnalysisUtmModel,
   dataAnalysisSqlModel,
   userPropertyAnalysisModel,
+  userPortraitAnalysisModel,
   computingNodeModel,
   systemDataMetaModel,
   systemDataOverviewModel,

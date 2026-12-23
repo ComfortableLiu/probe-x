@@ -345,6 +345,8 @@ function FilterItem(props: IFilterItemProps) {
       <Select
         style={{ width: 150 }}
         placeholder="属性名"
+        showSearch
+        optionFilterProp="label"
         onChange={(value) => {
           const property = propertyList.find(property => property.propertyName === value)
           // 在属性类型和比较方式改变时，先粗暴的情况数据，等后续提升体验的时候可以兼容上次的输入内容转化到现在的输入框中

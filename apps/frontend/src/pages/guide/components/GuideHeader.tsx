@@ -23,7 +23,7 @@ function GuideHeader({ title }: GuideHeaderProps) {
       <Breadcrumb items={items} />
       <div className={styles.articleTitleRow}>
         {title && <h2>{title}</h2>}
-        {entry && <Link className={styles.openFeature} to={entry.appPath}>打开功能 <ArrowRightOutlined /></Link>}
+        {entry?.appPath && <Link className={styles.openFeature} to={entry.appPath}>打开功能 <ArrowRightOutlined /></Link>}
       </div>
       {entry && <p className={styles.articleSummary}>{entry.summary}</p>}
     </header>

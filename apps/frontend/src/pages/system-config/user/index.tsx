@@ -182,6 +182,7 @@ function UserManage() {
         title="用户管理"
         onRefresh={handleRefresh}
         loading={loading.systemConfigUserManageModel.getUserList}
+        guidePath="/guide/system-config/user"
       />
       <p className={styles.description}>
         管理系统用户账户，包括用户的创建、编辑、删除、启用/禁用等操作。用于管理系统的所有用户账户，分配用户角色，控制用户访问权限。

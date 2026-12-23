@@ -35,6 +35,7 @@ const Homepage = () => {
         title="数据看板"
         onRefresh={handleRefresh}
         loading={loading}
+        guidePath="/guide/overview/home"
       />
 
       <Spin spinning={loading}>

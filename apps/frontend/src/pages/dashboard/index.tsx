@@ -234,6 +234,7 @@ function DashboardPage() {
         title="看板"
         onRefresh={loadDashboards}
         loading={listLoading}
+        guidePath="/guide/overview/dashboard"
         extra={(
           <TimeSelector
             value={globalTime}

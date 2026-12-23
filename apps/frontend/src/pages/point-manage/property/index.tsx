@@ -113,6 +113,7 @@ function PropertyManage() {
         title="属性管理"
         onRefresh={handleRefresh}
         loading={loading.pointManagePropertyModel.getPropertyList}
+        guidePath="/guide/point-manage/property"
       />
       <FormComponent
         formItems={formItems}

@@ -20,6 +20,8 @@ export enum BehaviorAggregator {
   DID_NOT = 'DID_NOT',
   // 触发次数
   COUNT = 'COUNT',
+  // 指标求和（配合 metricPropertyName 使用）
+  SUM = 'SUM',
 }
 
 /**

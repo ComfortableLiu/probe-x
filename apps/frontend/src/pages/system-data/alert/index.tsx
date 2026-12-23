@@ -272,7 +272,7 @@ function Alert() {
 
   return (
     <div className={styles.alertManage}>
-      <PageHeader title="告警管理" onRefresh={handleRefresh} loading={loading.systemDataAlertModel?.getAlertRuleList || loading.systemDataAlertModel?.getAlertHistoryList} />
+      <PageHeader title="告警管理" onRefresh={handleRefresh} loading={loading.systemDataAlertModel?.getAlertRuleList || loading.systemDataAlertModel?.getAlertHistoryList} guidePath="/guide/system-data/alert" />
       <p className={styles.description}>
         配置阈值告警规则：当某事件在时间窗内的次数满足比较条件时，系统会自动调用 Webhook 发送告警通知并记录历史。
       </p>

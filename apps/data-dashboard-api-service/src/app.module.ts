@@ -31,6 +31,7 @@ import { AuditLogModule } from "@src/api/audit-log/audit-log.module"
 import { UtmModule } from "@src/api/utm/utm.module"
 import { DashboardAuthGuard } from './guard/dashboard-auth.guard'
 import { UserAnalysisModule } from '@src/api/user-analysis/user-analysis.module'
+import { UserPortraitModule } from '@src/api/user-analysis/portrait/user-portrait.module'
 
 @Module({
   imports: [
@@ -78,6 +79,7 @@ import { UserAnalysisModule } from '@src/api/user-analysis/user-analysis.module'
     AuditLogModule,
     UtmModule,
     UserAnalysisModule,
+    UserPortraitModule,
   ],
   providers: [{
     provide: APP_INTERCEPTOR,

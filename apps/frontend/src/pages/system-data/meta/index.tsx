@@ -221,6 +221,7 @@ function Meta() {
         title="元数据"
         onRefresh={fetchData}
         loading={pageLoading}
+        guidePath="/guide/system-data/meta"
         extra={
           <RangePicker
             value={dateRange}

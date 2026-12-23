@@ -52,6 +52,7 @@ function GeneralConfig() {
         title="通用设置"
         onRefresh={() => dispatch.systemConfigGeneralModel.getConfig()}
         loading={loading.systemConfigGeneralModel?.getConfig}
+        guidePath="/guide/system-config/general"
       />
       <p className={styles.description}>
         全局运行参数。最终数据清洗每天在配置时间自动执行一次，清洗昨天及以前尚未清洗的数据；

@@ -94,6 +94,7 @@ const ComputingNodePage: React.FC = () => {
         title="计算节点"
         onRefresh={() => dispatch.computingNodeModel.fetchTopology()}
         loading={loading}
+        guidePath="/guide/system-data/computing-node"
         extra={
           <div className={styles.headerExtra}>
             <Tag color="blue">

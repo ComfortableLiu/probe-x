@@ -1,0 +1,119 @@
+.card {
+  background: var(--px-color-bg-container);
+  border: 1px solid var(--px-color-border-secondary);
+  border-radius: var(--px-radius-base);
+  overflow: visible;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scopeNote {
+  color: var(--px-color-text-tertiary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.audienceSection,
+.comparisonSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comparisonHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sectionTitle {
+  color: var(--px-color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.panelTarget,
+.panelComparison {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: var(--px-color-bg-container);
+  border: 1px solid var(--px-color-border-secondary);
+  border-radius: var(--px-radius-base);
+  overflow: visible;
+}
+
+.panelTarget {
+  border-left: 3px solid var(--px-color-primary);
+}
+
+.panelComparison {
+  background: var(--px-color-bg-table-header);
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.segmentRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.segmentName {
+  color: var(--px-color-text-primary);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.hintText {
+  color: var(--px-color-text-tertiary);
+  font-size: 12px;
+}
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--px-color-border-secondary);
+}
+
+.estimateBox {
+  min-height: 24px;
+}
+
+.countLink {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.countText {
+  color: var(--px-color-text-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.footerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--px-color-border-secondary);
+}
